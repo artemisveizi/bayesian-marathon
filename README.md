@@ -1,8 +1,6 @@
 # Bayesian Marathon Time Prediction
 
-CS109 Challenge Project — Artemis Veizi
-
-A lightweight Bayesian model for predicting marathon finishing times from an individual athlete's training data. The model requires minimal input — just a log of training runs (pace, distance, heart rate, date) and a small set of readily available assumptions:
+A lightweight Bayesian model for predicting marathon finishing times from an individual athlete's training data. The model requires minimal input — just a log of training runs (pace, distance, heart rate, date) and a small set of readily available, athlete-specific assumptions:
 
 - **Max heart rate**: derivable from age-based formulas or individual data
 - **Marathon target HR**: ~85% of max HR
