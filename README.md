@@ -2,10 +2,10 @@
 
 A lightweight Bayesian model for predicting marathon finishing times from an individual athlete's training data. The model requires minimal input — just a log of training runs (pace, distance, heart rate, date) and a small set of readily available, athlete-specific assumptions:
 
-- **Max heart rate**: derivable from age-based formulas or individual data
+- **Max heart rate**: derived from age-based formulas or individual data
 - **Marathon target HR**: ~85% of max HR
 - **Pace-to-HR ratio**: from standard training pace charts (e.g., BAA)
-- **Goal pace**: the athlete's target marathon pace, used as the prior mean
+- **Goal pace**: the athlete's goal marathon pace, i.e. our prior
 
 With these inputs, the model produces a full posterior distribution over marathon finishing times — not just a point estimate — using only the athlete's own data.
 
@@ -34,7 +34,7 @@ python simple_bayes.py       # Attempt 1
 python heartrate_norm.py     # Attempt 2
 python distance_var.py       # Attempt 3
 python recency_weight.py     # Attempt 4
-python perrun_update.py      # Batch vs. sequential comparison
+python perrun_update.py      # Batch vs. sequential comparison (equivalent output distributions, to illustrate viability of per-run prediction updates)
 ```
 
 Plots require a LaTeX installation for rendered axis labels (`text.usetex = True` in matplotlib).
