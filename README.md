@@ -13,28 +13,28 @@ With these inputs, the model produces a full posterior distribution over maratho
 
 The project iteratively builds a posterior distribution over marathon pace through four modeling attempts:
 
-1. **Bayesian Inference with Race-Pace Runs** (`simple_bayes.py`) — Uses only "marathon-pace" training runs as noisy measurements of true fitness.
-2. **Heart Rate Normalization** (`heartrate_norm.py`) — Adjusts all training runs to marathon effort using a linear pace-to-HR conversion, enabling use of the full training dataset.
-3. **Distance-Dependent Variance** (`distance_var.py`) — Scales observation variance inversely with run distance, weighting longer runs as more informative.
-4. **Temporal Weighting** (`recency_weight.py`) — Adds week-based exponential weighting to emphasize recent fitness.
+1. **Bayesian Inference with Race-Pace Runs** (`src/simple_bayes.py`) — Uses only "marathon-pace" training runs as noisy measurements of true fitness.
+2. **Heart Rate Normalization** (`src/heartrate_norm.py`) — Adjusts all training runs to marathon effort using a linear pace-to-HR conversion, enabling use of the full training dataset.
+3. **Distance-Dependent Variance** (`src/distance_var.py`) — Scales observation variance inversely with run distance, weighting longer runs as more informative.
+4. **Temporal Weighting** (`src/recency_weight.py`) — Adds week-based exponential weighting to emphasize recent fitness.
 
-An additional script (`perrun_update.py`) compares batch vs. sequential Bayesian updating.
+An additional script (`src/perrun_update.py`) compares batch vs. sequential Bayesian updating.
 
-Shared utilities for data loading, pace conversion, and plotting live in `utils.py`.
+Shared utilities for data loading, pace conversion, and plotting live in `src/utils.py`.
 
 ## Data
 
-CSV files contain training run data (distance, pace, heart rate, date) for three athletes across the Amsterdam and Boston Marathon training cycles.
+CSV files in `data/` contain training run data (distance, pace, heart rate, date) for three athletes across the Amsterdam and Boston Marathon training cycles.
 
 ## Usage
 
 ```bash
 pip install -r requirements.txt
-python simple_bayes.py       # Attempt 1
-python heartrate_norm.py     # Attempt 2
-python distance_var.py       # Attempt 3
-python recency_weight.py     # Attempt 4
-python perrun_update.py      # Batch vs. sequential comparison (equivalent output distributions, to illustrate viability of per-run prediction updates)
+python src/simple_bayes.py       # Attempt 1
+python src/heartrate_norm.py     # Attempt 2
+python src/distance_var.py       # Attempt 3
+python src/recency_weight.py     # Attempt 4
+python src/perrun_update.py      # Batch vs. sequential comparison
 ```
 
 Plots require a LaTeX installation for rendered axis labels (`text.usetex = True` in matplotlib).

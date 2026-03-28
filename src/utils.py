@@ -1,10 +1,17 @@
 from datetime import timedelta
+import os
 import pandas as pd
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from math import sqrt
-  
+
 import sys
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(PROJECT_ROOT, 'data')
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, 'output')
 
 RUNNERS = {
     'artemis': {
@@ -69,21 +76,21 @@ def scale_variance_by_dist(var, dist):
     return var * sqrt(26.2 / dist)
 
 def get_runs_csv():
-    return get_runner()['runs_csv']
+    return os.path.join(DATA_DIR, get_runner()['runs_csv'])
 
 def get_training_runs_csv():
     r = get_runner()
     if 'training_runs_csv' not in r:
         print(f"No training runs CSV for {_current_runner}")
         sys.exit(1)
-    return r['training_runs_csv']
+    return os.path.join(DATA_DIR, r['training_runs_csv'])
 
 def get_best_runs_csv():
     r = get_runner()
     if 'best_runs_csv' not in r:
         print(f"No best runs CSV for {_current_runner}")
         sys.exit(1)
-    return r['best_runs_csv']
+    return os.path.join(DATA_DIR, r['best_runs_csv'])
 
 # TIME UTILS
 def pace_str_to_sec(timestring):
@@ -118,13 +125,20 @@ def load_runs(fname):
     
     hr_diff = data["HR"] - get_marathon_avg_HR()
     data["HR-Adjusted Pace"] = data["Pace"] + hr_diff * get_delta_t_HR_ratio()
-    
+
     return data
+
+def exclude_marathon(data, threshold=26.0):
+    return data[data['Miles'] < threshold].copy()
+
+def exclude_taper(data, taper_weeks=2):
+    max_week = data['Weeks'].max()
+    return data[data['Weeks'] <= max_week - taper_weeks].copy()
 
 # PLOTTING UTILS
 def get_expected_M(all_possible_M, all_M_probabilities):
     return np.sum(all_possible_M * all_M_probabilities)
-def plot_probabilities(all_possible_M, all_M_probabilities, a_label):
+def plot_probabilities(all_possible_M, all_M_probabilities, a_label, save_as=None):
     plt.rcParams["text.usetex"] = True
     plt.rcParams["font.family"] = "serif"
     plt.rcParams["font.serif"] = ["Computer Modern"]
@@ -134,7 +148,7 @@ def plot_probabilities(all_possible_M, all_M_probabilities, a_label):
     plt.rcParams["legend.fontsize"] = 10
     plt.rcParams["axes.titlesize"] = 12
     
-    plt.figure(figsize=(9, 6))
+    plt.figure(figsize=(12, 5))
     # Find the range where probabilities are significant
     threshold = 5e-05
     nonzero_indices = np.where(all_M_probabilities > threshold)[0]
@@ -153,9 +167,13 @@ def plot_probabilities(all_possible_M, all_M_probabilities, a_label):
     plt.ylabel(r'Posterior $P(T = t |$ all training runs$)$')
     plt.title(r'Posterior Distribution of Marathon Finishing Time')
     plt.legend()
-    plt.show()
+    if save_as:
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+        plt.savefig(os.path.join(OUTPUT_DIR, save_as), dpi=300, bbox_inches='tight')
+        print(f"Saved {save_as}")
+    plt.close()
 
-def compare_plot_probabilities(all_possible_M, all_M_probabilities, a_label, b_all_possible_M, b_all_M_probabilities, b_label):
+def compare_plot_probabilities(all_possible_M, all_M_probabilities, a_label, b_all_possible_M, b_all_M_probabilities, b_label, save_as=None):
     plt.rcParams["text.usetex"] = True
     plt.rcParams["font.family"] = "serif"
     plt.rcParams["font.serif"] = ["Computer Modern"]
@@ -176,7 +194,7 @@ def compare_plot_probabilities(all_possible_M, all_M_probabilities, a_label, b_a
     filtered_probs_a = all_M_probabilities[start_idx:end_idx]
     filtered_probs_b = b_all_M_probabilities[start_idx:end_idx]
     
-    plt.figure(figsize=(9, 6))
+    plt.figure(figsize=(12, 5))
     plt.bar(filtered_M, filtered_probs_a, alpha=0.5, label=a_label, color='blue', edgecolor='blue', width=2.29, linewidth=0.5)
     plt.bar(filtered_M, filtered_probs_b, alpha=0.5, label=b_label, color='green', edgecolor='green', width=2.29, linewidth=0.5)
     plt.axvline(x = get_actual_marathon_pace(), color='red', linestyle='--', linewidth=1, label='Actual Marathon Time')
@@ -188,7 +206,11 @@ def compare_plot_probabilities(all_possible_M, all_M_probabilities, a_label, b_a
     plt.ylabel(r'Posterior $P(T = t |$ all training runs$)$')
     plt.title(r'Posterior Distribution of Marathon Finishing Time')
     plt.legend()
-    plt.show()
+    if save_as:
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+        plt.savefig(os.path.join(OUTPUT_DIR, save_as), dpi=300, bbox_inches='tight')
+        print(f"Saved {save_as}")
+    plt.close()
 
 def compare_per_week_probabilities(per_week_data):
     plt.rcParams["text.usetex"] = True
@@ -200,8 +222,8 @@ def compare_per_week_probabilities(per_week_data):
     plt.rcParams["legend.fontsize"] = 10
     plt.rcParams["axes.titlesize"] = 12
         
-    plt.figure(figsize=(9, 6))
-    
+    plt.figure(figsize=(12, 5))
+
     for w in per_week_data.keys():
         w_possible_M = per_week_data[w][0]
         w_M_probabilities = per_week_data[w][1]
